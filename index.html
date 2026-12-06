@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinocine Daily News Selector (3단 원문 워크스페이스)</title>
+  <title>Everyday News Workspace</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -13,7 +13,6 @@
       --primary-hover: #1557b0;
       --text: #1f2328;
       --muted: #656d76;
-      --active-tab: #111827;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,14 +28,15 @@
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 10px 16px;
       flex-shrink: 0;
     }
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      gap: 10px;
     }
     .header-top h1 {
       font-size: 15px;
@@ -46,13 +46,14 @@
     .header-actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
     button {
       cursor: pointer;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
@@ -69,207 +70,46 @@
     .media-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
     }
     .media-btn {
-      padding: 5px 10px;
-      border-radius: 14px;
+      padding: 5px 11px;
+      border-radius: 15px;
       font-size: 12px;
       background: #f1f3f5;
       border: 1px solid transparent;
     }
-    .media-btn.active {
-      background: var(--active-tab);
-      color: #fff;
+    .media-btn:hover {
+      border-color: #c8d1dc;
+      background: #e9edf2;
     }
 
     main {
-      display: flex;
       flex: 1;
-      overflow: hidden;
-    }
-    .pane {
       display: flex;
       flex-direction: column;
+      padding: 14px 16px;
+      overflow: hidden;
+    }
+    #editor {
+      flex: 1;
+      width: 100%;
       height: 100%;
-      overflow: hidden;
-    }
-    /* 1단: 기사 리스트 */
-    .pane-1 {
-      width: 30%;
-      min-width: 280px;
-      border-right: 1px solid var(--border);
-      background: var(--panel);
-    }
-    /* 2단: 선택한 기사 원문 */
-    .pane-2 {
-      width: 34%;
-      min-width: 300px;
-      border-right: 1px solid var(--border);
-      background: #fcfcfd;
-    }
-    /* 3단: 모으는 원문 모음 (#1 ~ #n) */
-    .pane-3 {
-      width: 36%;
-      min-width: 320px;
-      background: #f8fafc;
-    }
-
-    .pane-header {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #fff;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .pane-title {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .pane-controls {
-      display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .pane-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* 1단 아이템 */
-    .article-item {
-      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      margin-bottom: 7px;
-      background: #fff;
-      cursor: pointer;
-      transition: 0.12s;
-    }
-    .article-item:hover {
-      border-color: var(--primary);
-      background: #f8fbff;
-    }
-    .article-item.active {
-      background: #eef5ff;
-      border-color: var(--primary);
-    }
-    .article-title-orig {
-      font-size: 12.5px;
-      font-weight: 600;
-      line-height: 1.35;
-      color: #24292f;
-      margin-bottom: 3px;
-    }
-    .article-title-ko {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.4;
-      color: #0969da;
-      margin-bottom: 4px;
-    }
-    .article-title-ko.translating {
-      color: #8c959f;
-      font-weight: 400;
-      font-size: 12px;
-    }
-    .article-meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .mini-link-btn {
-      padding: 2px 7px;
-      font-size: 11px;
-      border-radius: 4px;
-    }
-
-    /* 2단 원문 영역 */
-    .reader-meta {
-      background: #f1f4f8;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 11.5px;
-      line-height: 1.45;
-      flex-shrink: 0;
-    }
-    .reader-meta-title {
-      font-weight: 700;
-      font-size: 12.5px;
-      color: #111827;
-      margin-bottom: 2px;
-    }
-    .reader-meta-url {
-      color: #0969da;
-      word-break: break-all;
-    }
-    .reader-textarea {
-      flex: 1;
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      line-height: 1.65;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+      font-size: 14px;
+      line-height: 1.7;
       resize: none;
-      background: #fff;
+      background: #ffffff;
       color: #1f2328;
-      font-family: inherit;
+      outline: none;
+    }
+    #editor:focus {
+      border-color: var(--primary);
     }
 
-    /* 3단 모으는 영역 */
-    .bundle-help {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      line-height: 1.45;
-      flex-shrink: 0;
-    }
-    .bundle-textarea {
-      flex: 1;
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: Consolas, Monaco, "Malgun Gothic", monospace;
-      font-size: 12.5px;
-      line-height: 1.6;
-      resize: none;
-      background: #fff;
-      color: #111;
-    }
-    .bundle-footer {
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .status-msg {
-      padding: 24px 14px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12.5px;
-      line-height: 1.65;
-    }
-
-    /* 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -325,84 +165,46 @@
       justify-content: space-between;
       background: #f8f9fa;
     }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
   <header>
     <div class="header-top">
-      <h1>🎬 데일리 영화 뉴스 원문 워크스페이스 (3단)</h1>
+      <h1>📰 Everyday News 원문 모음</h1>
       <div class="header-actions">
-        <button onclick="openModal()">⚙️ 매체 순서/추가/수정</button>
+        <button onclick="insertDivider()">구분자 넣기</button>
+        <button class="primary" onclick="copyAllWithPrompt()">전체 기사 복사하기</button>
+        <button onclick="clearEditor()" style="color:#d1242f;">비우기</button>
+        <button onclick="openModal()">⚙️ 매체 설정</button>
       </div>
     </div>
     <div class="media-bar" id="mediaBar"></div>
   </header>
 
   <main>
-    <!-- 1단: 매체 기사 목록 -->
-    <section class="pane pane-1">
-      <div class="pane-header">
-        <span class="pane-title" id="pane1Title">[1단] 매체를 선택하세요</span>
-        <div class="pane-controls">
-          <button onclick="openCurrentSite()">사이트 ↗</button>
-          <button onclick="reloadCurrentFeed()">↻</button>
-        </div>
-      </div>
-      <div class="pane-body" id="articleList">
-        <div class="status-msg">
-          상단 매체를 클릭하면 최신 기사 10건이 뜹니다.<br>
-          기사를 클릭하면 <b>[2단] 원문</b> 불러오기를 시도합니다.
-        </div>
-      </div>
-    </section>
-
-    <!-- 2단: 선택한 기사의 원문 -->
-    <section class="pane pane-2">
-      <div class="pane-header">
-        <span class="pane-title">[2단] 기사 원문</span>
-        <div class="pane-controls">
-          <button onclick="openSelectedArticleTab()" id="openArticleBtn" disabled>원문 새창 ↗</button>
-          <button onclick="append2To3()" class="primary" id="send2To3Btn" disabled>+ 3단에 붙이기</button>
-        </div>
-      </div>
-      <div class="pane-body">
-        <div class="reader-meta" id="readerMeta">
-          <div class="reader-meta-title">선택된 기사가 없습니다.</div>
-          <div class="reader-meta-url">[1단]에서 기사를 누르거나, 아래 원문 창에 직접 붙여넣으세요.</div>
-        </div>
-        <textarea class="reader-textarea" id="readerText" placeholder="여기에 기사 원문이 표시됩니다.&#10;&#10;원문이 자동으로 안 뜨면 [원문 새창 ↗]을 눌러 본문을 복사한 뒤 이곳에 붙여넣고, [+ 3단에 붙이기]를 누르거나 직접 긁어 [3단]에 이어붙이세요."></textarea>
-      </div>
-    </section>
-
-    <!-- 3단: 이어붙인 원문 전체 모음 (#1 ~ #n) -->
-    <section class="pane pane-3">
-      <div class="pane-header">
-        <span class="pane-title">[3단] 원문 모음 (<span id="itemCount">0</span>건)</span>
-        <div class="pane-controls">
-          <button onclick="insertDelimiter()"># 구분자 넣기</button>
-          <button class="primary" onclick="copyAllBundle()">전체 기사 복사하기</button>
-          <button onclick="clearBundle()" style="color:#d1242f;">비우기</button>
-        </div>
-      </div>
-      <div class="pane-body">
-        <div class="bundle-help">
-          [2단] 원문을 긁어 이어붙이거나 <b>[+ 3단에 붙이기]</b>로 차례로 쌓으세요. 기사 사이엔 <code>###</code> 구분자가 들어갑니다.
-        </div>
-        <textarea class="bundle-textarea" id="bundleText" oninput="updateBundleStats()" placeholder="#1&#10;(여기에 첫 번째 기사 원문)&#10;&#10;###&#10;&#10;#2&#10;(여기에 두 번째 기사 원문)"></textarea>
-        <div class="bundle-footer">
-          <span id="bundleStats">글자 수: 0자 · 번호 항목: 0개</span>
-          <span>복사 후 제미나이에 붙여넣기</span>
-        </div>
-      </div>
-    </section>
+    <textarea id="editor" oninput="saveDraft()"></textarea>
   </main>
 
-  <!-- 매체 관리 모달 -->
   <div class="modal-backdrop" id="manageModal">
     <div class="modal">
       <div class="modal-header">
-        <span>상단 매체 목록 관리 (▲▼ 순서 이동 · 이름 · RSS 주소)</span>
+        <span>상단 매체 목록 관리 (▲▼ 순서 이동 · 이름 · 사이트/RSS 주소)</span>
         <button onclick="closeModal()">✕</button>
       </div>
       <div class="modal-body" id="manageList"></div>
@@ -416,351 +218,123 @@
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     const DEFAULT_MEDIA = [
-      { name: "할리우드리포터", rss: "https://www.hollywoodreporter.com/feed/", site: "https://www.hollywoodreporter.com/" },
-      { name: "데드라인", rss: "https://deadline.com/feed/", site: "https://deadline.com/" },
-      { name: "버라이어티", rss: "https://variety.com/feed/", site: "https://variety.com/" },
-      { name: "콜라이더", rss: "https://collider.com/feed/", site: "https://collider.com/" },
-      { name: "무비웹", rss: "https://movieweb.com/feed/", site: "https://movieweb.com/" },
-      { name: "엠파이어 온라인", rss: "https://www.empireonline.com/movies/news/feed/", site: "https://www.empireonline.com/movies/news/" },
-      { name: "인디와이어", rss: "https://www.indiewire.com/feed/", site: "https://www.indiewire.com/" },
-      { name: "스크린랜트", rss: "https://screenrant.com/feed/", site: "https://screenrant.com/" },
-      { name: "조블로", rss: "https://www.joblo.com/feed/", site: "https://www.joblo.com/" },
-      { name: "IMDb 뉴스", rss: "https://www.imdb.com/news/movie/feed/", site: "https://www.imdb.com/news/movie/" },
-      { name: "UDN 스타", rss: "https://stars.udn.com/rss/news/1022/10088", site: "https://stars.udn.com/star/index" },
-      { name: "보그 타이완", rss: "https://www.vogue.com.tw/rss", site: "https://www.vogue.com.tw/entertainment" },
-      { name: "만탄웹", rss: "https://mantan-web.jp/rss/index.rdf", site: "https://mantan-web.jp/" },
-      { name: "에이가닷컴", rss: "https://eiga.com/rss/news.xml", site: "https://eiga.com/news/" },
-      { name: "시네마투데이", rss: "https://www.cinematoday.jp/rss/news.rdf", site: "https://www.cinematoday.jp/news" }
+      { name: "할리우드리포터", site: "https://www.hollywoodreporter.com/" },
+      { name: "데드라인", site: "https://deadline.com/" },
+      { name: "버라이어티", site: "https://variety.com/" },
+      { name: "콜라이더", site: "https://collider.com/" },
+      { name: "무비웹", site: "https://movieweb.com/" },
+      { name: "엠파이어 온라인", site: "https://www.empireonline.com/movies/news/" },
+      { name: "인디와이어", site: "https://www.indiewire.com/" },
+      { name: "스크린랜트", site: "https://screenrant.com/" },
+      { name: "조블로", site: "https://www.joblo.com/" },
+      { name: "IMDb 뉴스", site: "https://www.imdb.com/news/movie/" },
+      { name: "UDN 스타", site: "https://stars.udn.com/star/index" },
+      { name: "보그 타이완", site: "https://www.vogue.com.tw/entertainment" },
+      { name: "만탄웹", site: "https://mantan-web.jp/" },
+      { name: "에이가닷컴", site: "https://eiga.com/news/" },
+      { name: "시네마투데이", site: "https://www.cinematoday.jp/news" }
     ];
 
-    let mediaList = JSON.parse(localStorage.getItem("kinocine_media_list_v3")) || DEFAULT_MEDIA;
-    let currentMediaIndex = -1;
-    let currentArticles = [];
-    let selectedArticle = null;
+    const DIVIDER_LINE = "------------------------------";
+    const COPY_PROMPT = "구분선으로 구분된 아래 기사들을 1000자 연예뉴스로 번역해 줘";
+
+    let mediaList = loadMediaList();
+    const editor = document.getElementById("editor");
 
     renderMediaBar();
-    loadSavedBundle();
+    loadDraft();
+
+    function loadMediaList() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("everydaynews_media_v1"));
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+        const legacy = JSON.parse(localStorage.getItem("kinocine_media_list_v3"));
+        if (Array.isArray(legacy) && legacy.length > 0) {
+          return legacy.map(m => ({ name: m.name, site: m.site || m.rss }));
+        }
+      } catch (e) {}
+      return [...DEFAULT_MEDIA];
+    }
 
     function renderMediaBar() {
       const bar = document.getElementById("mediaBar");
       bar.innerHTML = "";
-      mediaList.forEach((m, idx) => {
+      mediaList.forEach((m) => {
         const btn = document.createElement("button");
-        btn.className = "media-btn" + (idx === currentMediaIndex ? " active" : "");
+        btn.className = "media-btn";
         btn.textContent = m.name;
-        btn.onclick = () => selectMedia(idx);
+        btn.title = `${m.site} (새 창으로 열기)`;
+        btn.onclick = () => openPopupWindow(m.site);
         bar.appendChild(btn);
       });
     }
 
-    async function selectMedia(idx) {
-      currentMediaIndex = idx;
-      renderMediaBar();
-
-      const media = mediaList[idx];
-      const titleEl = document.getElementById("pane1Title");
-      const listEl = document.getElementById("articleList");
-
-      titleEl.textContent = `[1단] ${media.name} 불러오는 중...`;
-      listEl.innerHTML = `<div class="status-msg">⏳ ${media.name} 최신 기사 10건을 불러오는 중입니다...</div>`;
-
-      let items = [];
-
-      // 1차: rss2json (description/content도 함께 확보)
-      try {
-        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(media.rss)}`);
-        const data = await res.json();
-        if (data.status === "ok" && data.items && data.items.length > 0) {
-          items = data.items.slice(0, 10).map(it => ({
-            title: it.title || "(제목 없음)",
-            link: it.link || "",
-            pubDate: it.pubDate ? formatPubDate(it.pubDate) : "",
-            rssBody: stripHtmlToText(it.content || it.description || ""),
-            source: media.name
-          }));
-        }
-      } catch (e) {}
-
-      // 2차: XML 프록시 백업
-      if (items.length === 0) {
-        try {
-          const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(media.rss)}`);
-          const xmlText = await res.text();
-          const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(xmlText, "text/xml");
-
-          let rawNodes = Array.from(xmlDoc.querySelectorAll("item"));
-          if (rawNodes.length === 0) rawNodes = Array.from(xmlDoc.querySelectorAll("entry"));
-
-          items = rawNodes.slice(0, 10).map(node => {
-            const tNode = node.querySelector("title");
-            const lNode = node.querySelector("link");
-            const dNode = node.querySelector("pubDate") || node.querySelector("published") || node.querySelector("updated") || node.getElementsByTagName("dc:date")[0];
-            const cNode = node.getElementsByTagName("content:encoded")[0] || node.querySelector("description") || node.querySelector("summary");
-            let link = "";
-            if (lNode) link = lNode.textContent.trim() || lNode.getAttribute("href") || "";
-            return {
-              title: tNode ? tNode.textContent.trim() : "(제목 없음)",
-              link: link,
-              pubDate: dNode ? formatPubDate(dNode.textContent.trim()) : "",
-              rssBody: cNode ? stripHtmlToText(cNode.textContent) : "",
-              source: media.name
-            };
-          }).filter(it => it.link);
-        } catch (e) {}
+    function openPopupWindow(url) {
+      if (!url) return;
+      // 새 탭이 아닌 독립 새 창으로 열기 시도
+      const win = window.open(url, "_blank", "noopener,noreferrer,width=1100,height=820");
+      if (!win) {
+        window.open(url, "_blank");
       }
+    }
 
-      if (items.length === 0) {
-        currentArticles = [];
-        titleEl.textContent = `[1단] ${media.name} (직접 열기)`;
-        const targetSite = media.site || getBaseUrl(media.rss);
-        listEl.innerHTML = `
-          <div class="status-msg">
-            ⚠️ 자동 피드 수집이 차단된 매체입니다.<br>
-            아래 버튼으로 새창을 열어 기사를 확인하세요.<br><br>
-            <button class="primary" onclick="window.open('${escapeStr(targetSite)}', '_blank')">🌐 ${escapeHtml(media.name)} 새창 열기 ↗</button>
-          </div>`;
+    function insertDivider() {
+      const start = editor.selectionStart ?? editor.value.length;
+      const end = editor.selectionEnd ?? editor.value.length;
+      const before = editor.value.slice(0, start);
+      const after = editor.value.slice(end);
+
+      const prefix = before.length === 0 ? "" : (before.endsWith("\n\n") ? "" : (before.endsWith("\n") ? "\n" : "\n\n"));
+      const suffix = after.startsWith("\n\n") ? "" : (after.startsWith("\n") ? "\n" : "\n\n");
+      const insertion = `${prefix}${DIVIDER_LINE}${suffix}`;
+
+      editor.value = before + insertion + after;
+      const nextPos = before.length + insertion.length;
+      editor.focus();
+      editor.setSelectionRange(nextPos, nextPos);
+      saveDraft();
+    }
+
+    function copyAllWithPrompt() {
+      const bodyText = editor.value.trim();
+      if (!bodyText) {
+        showToast("복사할 기사 내용이 없습니다.");
         return;
       }
-
-      currentArticles = items;
-      titleEl.textContent = `[1단] ${media.name} (${items.length}건)`;
-      listEl.innerHTML = "";
-      listEl.scrollTop = 0;
-
-      items.forEach((item, i) => {
-        const div = document.createElement("div");
-        div.className = "article-item";
-        div.dataset.index = i;
-        const koId = `ko-title-${idx}-${i}`;
-
-        div.innerHTML = `
-          <div class="article-title-orig">${escapeHtml(item.title)}</div>
-          <div class="article-title-ko translating" id="${koId}">번역 중...</div>
-          <div class="article-meta-row">
-            <span>${escapeHtml(item.pubDate)}</span>
-            <button type="button" class="mini-link-btn" onclick="event.stopPropagation(); window.open('${escapeStr(item.link)}', '_blank')">새창 ↗</button>
-          </div>
-        `;
-        div.onclick = () => openArticleInPane2(i);
-        listEl.appendChild(div);
-        translateTitle(item.title, koId);
+      const finalPayload = `${COPY_PROMPT}\n\n${bodyText}`;
+      navigator.clipboard.writeText(finalPayload).then(() => {
+        showToast("지시문과 전체 기사가 복사되었습니다. 제미나이에 붙여넣으세요.");
+      }).catch(() => {
+        editor.select();
+        document.execCommand("copy");
+        showToast("복사되었습니다. 제미나이에 붙여넣으세요.");
       });
     }
 
-    async function openArticleInPane2(index) {
-      const article = currentArticles[index];
-      if (!article) return;
-      selectedArticle = article;
-
-      document.querySelectorAll(".article-item").forEach((el, idx) => {
-        el.classList.toggle("active", idx === index);
-      });
-
-      document.getElementById("openArticleBtn").disabled = false;
-      document.getElementById("send2To3Btn").disabled = false;
-
-      const metaEl = document.getElementById("readerMeta");
-      const textEl = document.getElementById("readerText");
-
-      metaEl.innerHTML = `
-        <div class="reader-meta-title">[${escapeHtml(article.source)}] ${escapeHtml(article.title)}</div>
-        <div class="reader-meta-url">${escapeHtml(article.link)}</div>
-      `;
-      textEl.value = "원문 본문을 불러오는 중입니다...";
-
-      // 원문 페이지에서 본문 추출 시도
-      let extracted = "";
-      try {
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(article.link)}`;
-        const res = await fetch(proxyUrl);
-        if (res.ok) {
-          const html = await res.text();
-          extracted = extractArticleText(html);
-        }
-      } catch (e) {}
-
-      if (extracted && extracted.length >= 120) {
-        textEl.value = extracted;
-      } else if (article.rssBody && article.rssBody.length >= 80) {
-        textEl.value = `[참고: 사이트 보안/구조로 전체 본문 대신 피드 요약/발췌가 표시되었습니다. 전체 원문이 필요하면 '원문 새창 ↗'을 눌러 복사해 붙여넣으세요.]\n\n${article.rssBody}`;
-      } else {
-        textEl.value = `⚠️ 이 기사는 원문을 자동으로 불러올 수 없습니다.\n\n상단의 [원문 새창 ↗] 버튼을 눌러 기사를 연 뒤, 본문을 복사해 이곳에 붙여넣으세요.`;
-      }
+    function clearEditor() {
+      if (!editor.value.trim()) return;
+      if (!confirm("작성 중인 내용을 모두 지우시겠습니까?")) return;
+      editor.value = "";
+      saveDraft();
     }
 
-    function extractArticleText(htmlStr) {
-      try {
-        const doc = new DOMParser().parseFromString(htmlStr, "text/html");
-        doc.querySelectorAll("script, style, noscript, iframe, nav, header, footer, aside, form, .advertisement, .ads, .related-posts").forEach(n => n.remove());
-
-        const candidates = [
-          doc.querySelector("article"),
-          doc.querySelector('[itemprop="articleBody"]'),
-          doc.querySelector(".article-body, .entry-content, .post-content, .story-body, #article-body")
-        ].filter(Boolean);
-
-        const container = candidates[0] || doc.body;
-        if (!container) return "";
-
-        const blocks = Array.from(container.querySelectorAll("p, h2, h3"))
-          .map(p => p.textContent.replace(/\s+/g, " ").trim())
-          .filter(txt => txt.length > 25);
-
-        // 중복 문단 제거
-        const unique = [];
-        for (const b of blocks) {
-          if (!unique.includes(b)) unique.push(b);
-        }
-        return unique.join("\n\n").trim();
-      } catch (e) {
-        return "";
-      }
+    function saveDraft() {
+      localStorage.setItem("everydaynews_draft_v1", editor.value);
     }
 
-    function stripHtmlToText(htmlOrText) {
-      if (!htmlOrText) return "";
-      const doc = new DOMParser().parseFromString(htmlOrText, "text/html");
-      return (doc.body.textContent || "").replace(/\s+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+    function loadDraft() {
+      const saved = localStorage.getItem("everydaynews_draft_v1");
+      if (saved) editor.value = saved;
     }
 
-    function openSelectedArticleTab() {
-      if (selectedArticle && selectedArticle.link) {
-        window.open(selectedArticle.link, "_blank");
-      }
-    }
-
-    // [2단] 내용을 번호(#n)와 ### 구분자를 붙여 [3단]에 이어붙이기
-    function append2To3() {
-      const readerText = document.getElementById("readerText").value.trim();
-      if (!readerText) {
-        alert("[2단]에 붙일 원문 내용이 없습니다.");
-        return;
-      }
-
-      const bundleEl = document.getElementById("bundleText");
-      const current = bundleEl.value.trim();
-      const nextNum = countHashItems(current) + 1;
-
-      const headerLine = selectedArticle
-        ? `#${nextNum} [${selectedArticle.source}] ${selectedArticle.title}\nURL: ${selectedArticle.link}`
-        : `#${nextNum}`;
-
-      const block = `${headerLine}\n\n${readerText}`;
-
-      if (!current) {
-        bundleEl.value = block;
-      } else {
-        bundleEl.value = `${current}\n\n###\n\n${block}`;
-      }
-
-      saveAndUpdateBundle();
-      bundleEl.scrollTop = bundleEl.scrollHeight;
-    }
-
-    function insertDelimiter() {
-      const bundleEl = document.getElementById("bundleText");
-      const val = bundleEl.value;
-      const nextNum = countHashItems(val) + 1;
-      const insertion = `${val.trim() ? "\n\n" : ""}###\n\n#${nextNum}\n`;
-      bundleEl.value = val + insertion;
-      saveAndUpdateBundle();
-      bundleEl.focus();
-    }
-
-    function countHashItems(text) {
-      const matches = text.match(/^#\d+/gm);
-      return matches ? matches.length : 0;
-    }
-
-    function copyAllBundle() {
-      const text = document.getElementById("bundleText").value.trim();
-      if (!text) {
-        alert("[3단]에 복사할 원문 내용이 없습니다.");
-        return;
-      }
-      navigator.clipboard.writeText(text).then(() => {
-        alert(`[3단] 원문 전체가 클립보드에 복사되었습니다.\n제미나이 채팅창에 붙여넣고 "이걸 기준으로 각기 1000자 내외로 기사작성해"라고 입력해 보세요.`);
-      });
-    }
-
-    function clearBundle() {
-      if (!confirm("[3단]의 원문 모음을 모두 비우시겠습니까?")) return;
-      document.getElementById("bundleText").value = "";
-      saveAndUpdateBundle();
-    }
-
-    function updateBundleStats() {
-      const val = document.getElementById("bundleText").value;
-      const count = countHashItems(val);
-      document.getElementById("itemCount").textContent = count;
-      document.getElementById("bundleStats").textContent = `글자 수: ${val.length.toLocaleString()}자 · 번호 항목: ${count}개`;
-    }
-
-    function saveAndUpdateBundle() {
-      const val = document.getElementById("bundleText").value;
-      localStorage.setItem("kinocine_bundle_v1", val);
-      updateBundleStats();
-    }
-
-    function loadSavedBundle() {
-      const saved = localStorage.getItem("kinocine_bundle_v1");
-      if (saved) {
-        document.getElementById("bundleText").value = saved;
-      }
-      updateBundleStats();
-    }
-
-    async function translateTitle(text, targetElementId) {
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q=${encodeURIComponent(text)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const translated = data[0].map(part => part[0]).join("");
-
-        const el = document.getElementById(targetElementId);
-        if (el) {
-          el.textContent = translated;
-          el.classList.remove("translating");
-        }
-      } catch (e) {
-        const el = document.getElementById(targetElementId);
-        if (el) el.textContent = "(번역 지연)";
-      }
-    }
-
-    function formatPubDate(dateStr) {
-      const normalized = dateStr.includes("T") ? dateStr : dateStr.replace(" ", "T") + "Z";
-      const d = new Date(normalized);
-      if (isNaN(d.getTime())) return dateStr.slice(0, 16);
-      const month = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      const hour = String(d.getHours()).padStart(2, "0");
-      const min = String(d.getMinutes()).padStart(2, "0");
-      return `${month}-${day} ${hour}:${min}`;
-    }
-
-    function getBaseUrl(rssUrl) {
-      try { return new URL(rssUrl).origin; } catch { return rssUrl; }
-    }
-
-    function openCurrentSite() {
-      if (currentMediaIndex < 0) return;
-      const m = mediaList[currentMediaIndex];
-      window.open(m.site || getBaseUrl(m.rss), "_blank");
-    }
-
-    function reloadCurrentFeed() {
-      if (currentMediaIndex >= 0) selectMedia(currentMediaIndex);
-    }
-
-    // 매체 관리 모달
     function openModal() {
       const container = document.getElementById("manageList");
       container.innerHTML = "";
-      mediaList.forEach((m) => addMediaRow(m.name, m.rss));
+      mediaList.forEach((m) => addMediaRow(m.name, m.site));
       document.getElementById("manageModal").classList.add("open");
     }
 
@@ -768,7 +342,7 @@
       document.getElementById("manageModal").classList.remove("open");
     }
 
-    function addMediaRow(name = "", rss = "") {
+    function addMediaRow(name = "", site = "") {
       const container = document.getElementById("manageList");
       const row = document.createElement("div");
       row.className = "manage-row";
@@ -778,7 +352,7 @@
           <button type="button" onclick="moveRowDown(this)" title="아래로 이동">▼</button>
         </div>
         <input type="text" class="m-name" placeholder="매체명" value="${escapeHtml(name)}">
-        <input type="text" class="m-rss" placeholder="RSS 주소" value="${escapeHtml(rss)}">
+        <input type="text" class="m-site" placeholder="사이트 URL (https://...)" value="${escapeHtml(site)}">
         <button type="button" onclick="this.parentElement.remove()" style="color:#d1242f;">삭제</button>
       `;
       container.appendChild(row);
@@ -801,26 +375,33 @@
       const updated = [];
       rows.forEach(r => {
         const name = r.querySelector(".m-name").value.trim();
-        const rss = r.querySelector(".m-rss").value.trim();
-        if (name && rss) updated.push({ name, rss });
+        const site = r.querySelector(".m-site").value.trim();
+        if (name && site) updated.push({ name, site });
       });
       if (updated.length === 0) {
         alert("최소 1개 이상의 매체가 필요합니다.");
         return;
       }
       mediaList = updated;
-      localStorage.setItem("kinocine_media_list_v3", JSON.stringify(mediaList));
-      currentMediaIndex = -1;
+      localStorage.setItem("everydaynews_media_v1", JSON.stringify(mediaList));
       renderMediaBar();
       closeModal();
     }
 
-    function escapeStr(str) {
-      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function escapeHtml(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
   </script>
 </body>
